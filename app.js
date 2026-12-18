@@ -6,6 +6,7 @@
   const CUSTOM_CLUB_ID = 'custom';
   const TEE_NAMES = { white: 'Weiß', yellow: 'Gelb', blue: 'Blau', red: 'Rot', green: 'Grün' };
   const GENDER_NAMES = { men: 'Herren', women: 'Damen' };
+  const PHASE_NAMES = { after: 'Nach der Runde', before: 'Vor der Runde' };
   const MODE_NAMES = { gross: 'Schläge (GBE)', points: 'Stableford' };
   const PCC_VALUES = [-1, 0, 1, 2, 3];
 
@@ -21,6 +22,7 @@
   const clubSelect = byId('club');
   const scoreInput = byId('score');
   const indexInput = byId('index');
+  const targetInput = byId('target');
   const customInputs = { cr: byId('custom-cr'), slope: byId('custom-slope'), par: byId('custom-par') };
 
   const state = loadState();
@@ -43,6 +45,7 @@
       nines: stored.nines,
       gender: stored.gender === 'women' ? 'women' : 'men',
       teeColor: stored.teeColor,
+      phase: stored.phase === 'before' ? 'before' : 'after',
       mode: stored.mode === 'points' ? 'points' : 'gross',
       index: text(stored.index),
       custom: { cr: text(custom.cr), slope: text(custom.slope), par: text(custom.par) },
@@ -121,25 +124,39 @@
     return result;
   }
 
+  /** Reads number fields and collects what is missing or invalid. */
+  function createReader() {
+    const missing = [];
+    const invalid = [];
+    const readOptional = (...args) => {
+      const result = readNumber(...args);
+      if (result.invalid) invalid.push(result.invalid);
+      return result;
+    };
+    const read = (...args) => {
+      const result = readOptional(...args);
+      if (result.missing) missing.push(result.missing);
+      return result.value;
+    };
+    return { missing, invalid, read, readOptional };
+  }
+
+  function readRating(selection, read) {
+    const limits = LIMITS[selection.holes];
+    return selection.tee || {
+      cr: read(customInputs.cr, 'Course Rating', limits.cr, 1),
+      slope: read(customInputs.slope, 'Slope', SLOPE_LIMITS, 0),
+      par: needsPar() ? read(customInputs.par, 'Par', limits.par, 0) : undefined,
+    };
+  }
+
   /** Collects everything needed for the calculation plus open problems. */
   function readRound(selection) {
     const { holes } = selection;
     const limits = LIMITS[holes];
     const usesPoints = state.mode === 'points';
-    const missing = [];
-    const invalid = [];
-    const read = (...args) => {
-      const result = readNumber(...args);
-      if (result.missing) missing.push(result.missing);
-      if (result.invalid) invalid.push(result.invalid);
-      return result.value;
-    };
-
-    const rating = selection.tee || {
-      cr: read(customInputs.cr, 'Course Rating', limits.cr, 1),
-      slope: read(customInputs.slope, 'Slope', SLOPE_LIMITS, 0),
-      par: usesPoints ? read(customInputs.par, 'Par', limits.par, 0) : undefined,
-    };
+    const { missing, invalid, read } = createReader();
+    const rating = readRating(selection, read);
     const score = usesPoints
       ? read(scoreInput, 'Nettopunkte', limits.points, 0)
       : read(scoreInput, 'Schläge', limits.gross, 0);
@@ -148,8 +165,22 @@
     return { round, missing, invalid };
   }
 
+  /** Same for the time before the round; the target defaults to the handicap index. */
+  function readPlan(selection) {
+    const { missing, invalid, read, readOptional } = createReader();
+    const rating = readRating(selection, read);
+    const handicapIndex = read(indexInput, 'Handicap-Index', INDEX_LIMITS, 1);
+    const custom = readOptional(targetInput, 'Ziel-Differential', INDEX_LIMITS, 1).value;
+    const target = custom === undefined ? handicapIndex : custom;
+    return { plan: { holes: selection.holes, rating, handicapIndex, target }, missing, invalid };
+  }
+
   function needsIndex(holes) {
-    return holes === 9 || state.mode === 'points';
+    return state.phase === 'before' || holes === 9 || state.mode === 'points';
+  }
+
+  function needsPar() {
+    return state.phase === 'before' || state.mode === 'points';
   }
 
   // ---------- Rendering ----------
@@ -183,7 +214,7 @@
     if (!club) {
       byId('custom-hint').textContent = 'Stehen auf der Scorekarte oder der Vorgabentabelle des Clubs. ' +
         'Bitte die Werte für ' + selection.holes + ' Loch und deinen Abschlag (Herren/Damen) nehmen.';
-      byId('custom-par-label').hidden = state.mode !== 'points';
+      byId('custom-par-label').hidden = !needsPar();
       return;
     }
 
@@ -212,7 +243,16 @@
   }
 
   function renderScoreInputs(selection) {
+    const before = state.phase === 'before';
     const usesPoints = state.mode === 'points';
+    renderChoices(byId('phases'), 'segment',
+      Object.keys(PHASE_NAMES).map((p) => ({ value: p, content: [PHASE_NAMES[p]] })),
+      state.phase, (phase) => { state.phase = phase; });
+    byId('score-title').textContent = before ? 'Ziel' : 'Score';
+    byId('modes').hidden = before;
+    byId('score-field').hidden = before;
+    byId('target-field').hidden = !before;
+    byId('pcc-details').hidden = before;
     renderChoices(byId('modes'), 'segment',
       Object.keys(MODE_NAMES).map((m) => ({ value: m, content: [MODE_NAMES[m]] })),
       state.mode, (mode) => {
@@ -220,7 +260,9 @@
         state.mode = mode;
       });
     byId('score-label').textContent = usesPoints ? 'Nettopunkte' : 'Schläge gesamt';
-    byId('score-hint').textContent = usesPoints
+    byId('score-hint').textContent = before
+      ? 'Ohne Ziel-Differential gilt dein Handicap-Index als Ziel.'
+      : usesPoints
       ? 'Nettopunkte mit vollem Course Handicap. Wurde im Turnier mit reduzierter Vorgabe gespielt ' +
         '(z.B. 95 %), passt die Umrechnung nicht.'
       : 'Gewertetes Bruttoergebnis: Jedes Loch zählt höchstens Par + Vorgabeschläge + 2, ' +
@@ -238,14 +280,18 @@
       ' als dein Handicap-Index';
   }
 
+  function courseHandicapStep({ holes, rating, handicapIndex }, strokes) {
+    const index = operand(handicapIndex, 1) + (holes === 9 ? ' / 2' : '');
+    return ['Course Handicap', index + ' × ' + rating.slope + ' / 113 + ' +
+      format(rating.cr, 1) + ' − ' + rating.par + ' ≈ ' + format(strokes)];
+  }
+
   function calculationSteps(round, result) {
     const { cr, slope, par } = round.rating;
     const nine = round.holes === 9;
     const steps = [];
     if (round.points !== undefined) {
-      const index = operand(round.handicapIndex, 1);
-      steps.push(['Course Handicap', (nine ? index + ' / 2' : index) + ' × ' + slope + ' / 113 + ' +
-        format(cr, 1) + ' − ' + par + ' ≈ ' + format(result.handicapStrokes)]);
+      steps.push(courseHandicapStep(round, result.handicapStrokes));
       steps.push(['Gewertetes Bruttoergebnis', par + ' + ' + operand(result.handicapStrokes) + ' + ' +
         2 * round.holes + ' − ' + round.points + ' = ' + result.adjustedGross]);
     }
@@ -262,18 +308,47 @@
     return steps;
   }
 
+  function roundResult(round) {
+    const result = Differential.calculate(round);
+    const differential = format(result.differential, 1);
+    return {
+      value: differential,
+      short: differential,
+      text: round.handicapIndex === undefined ? '' : comparisonText(round.handicapIndex, result.differential),
+      steps: calculationSteps(round, result),
+    };
+  }
+
+  function planResult(plan) {
+    const { handicapStrokes, adjustedGross, points } = Differential.scoreForTarget(plan);
+    const goal = plan.target === plan.handicapIndex
+      ? 'Um dein Handicap zu spielen' : 'Für ein Differential von ' + format(plan.target, 1);
+    // One stroke more misses the target; not shown if every possible score reaches it.
+    const scores = points > 0 ? [adjustedGross, adjustedGross + 1] : [adjustedGross];
+    return {
+      value: format(handicapStrokes),
+      short: 'max. ' + adjustedGross,
+      text: goal + ': höchstens ' + adjustedGross + ' Schläge (GBE), das sind ' + points + ' Nettopunkte.',
+      steps: [courseHandicapStep(plan, handicapStrokes), ...scores.map((score) => {
+        const { differential } = Differential.calculate({ ...plan, pcc: 0, adjustedGross: score });
+        return ['Differential mit ' + score + ' Schlägen', format(differential, 1)];
+      })],
+    };
+  }
+
   function renderResult(selection) {
-    const { round, missing, invalid } = readRound(selection);
+    const before = state.phase === 'before';
+    const { round, plan, missing, invalid } = before ? readPlan(selection) : readRound(selection);
     const complete = missing.length === 0 && invalid.length === 0;
-    const result = complete ? Differential.calculate(round) : null;
-    byId('differential').textContent = complete ? format(result.differential, 1) : '–';
-    byId('title-result').textContent = complete ? format(result.differential, 1) : '';
-    byId('comparison').textContent = complete && round.handicapIndex !== undefined
-      ? comparisonText(round.handicapIndex, result.differential) : '';
+    const result = !complete ? { value: '–', short: '', text: '', steps: [] }
+      : before ? planResult(plan) : roundResult(round);
+    byId('result-title').textContent = before ? 'Deine Vorgabeschläge' : 'Dein Score Differential';
+    byId('differential').textContent = result.value;
+    byId('title-result').textContent = result.short;
+    byId('comparison').textContent = result.text;
     byId('missing').textContent = invalid.length > 0 ? invalid.join(' ')
       : missing.length > 0 ? 'Es fehlt noch: ' + missing.join(', ') : '';
-    byId('steps').replaceChildren(...(complete ? calculationSteps(round, result) : [])
-      .flatMap(([term, text]) => [el('dt', '', [term]), el('dd', '', [text])]));
+    byId('steps').replaceChildren(...result.steps.flatMap(([term, text]) => [el('dt', '', [term]), el('dd', '', [text])]));
   }
 
   function renderRatings(selection) {
@@ -345,6 +420,8 @@
 
   scoreInput.value = '';
   bindInput(scoreInput, () => {});
+  targetInput.value = '';
+  bindInput(targetInput, () => {});
   indexInput.value = state.index;
   bindInput(indexInput, (value) => { state.index = value; });
   Object.entries(customInputs).forEach(([key, input]) => {

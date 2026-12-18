@@ -174,6 +174,33 @@
     }
   });
 
+  test('score for a target: 18 holes', () => {
+    const plan = { holes: 18, rating: yellow, handicapIndex: 20, target: 20 };
+    // 93 strokes give 19.2, 94 give 20.1
+    assertEqual(Differential.scoreForTarget(plan), { handicapStrokes: 22, adjustedGross: 93, points: 37 });
+    assertEqual(Differential.scoreForTarget({ ...plan, target: 20.1 }).adjustedGross, 94);
+  });
+
+  test('score for a target: best score that still reaches it, on every tee', () => {
+    velderhof.courses.forEach((course) => [...course.men, ...course.women].forEach((tee) => {
+      for (let index = -4; index <= 54; index += 0.7) {
+        const handicapIndex = Differential.roundHalfUp(index, 1);
+        const round = { holes: course.holes, rating: tee, handicapIndex, pcc: 0 };
+        const r = Differential.scoreForTarget({ ...round, target: handicapIndex });
+        const label = course.id + ' ' + tee.color + ' ' + handicapIndex;
+        const at = (points) => Differential.calculate({ ...round, points });
+        assertEqual(at(r.points).adjustedGross, r.adjustedGross, label);
+        assert(at(r.points).differential <= handicapIndex, label + ' reaches target');
+        assert(r.points === 0 || at(r.points - 1).differential > handicapIndex, label + ' is the limit');
+      }
+    }));
+  });
+
+  test('score for a target: an easy target never asks for negative points', () => {
+    const r = Differential.scoreForTarget({ holes: 18, rating: yellow, handicapIndex: 5, target: 54 });
+    assertEqual([r.points, r.adjustedGross], [0, 113]); // 72 + 5 + 36
+  });
+
   test('rounding: halves go up, no negative zero', () => {
     assertEqual(Differential.roundHalfUp(1.005, 2), 1.01);
     assertEqual(Differential.roundHalfUp(20.25, 1), 20.3);

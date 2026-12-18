@@ -11,6 +11,9 @@ Berechnet das Score Differential einer Golfrunde nach dem World Handicap System.
 GBE ist das gewertete Bruttoergebnis: Jedes Loch zählt höchstens Netto-Doppelbogey.
 Alternativ lassen sich Stableford-Nettopunkte eingeben, daraus wird das GBE zurückgerechnet.
 
+„Vor der Runde“ zeigt die Vorgabeschläge und den höchsten Score, mit dem man das eigene
+Handicap oder ein anderes Ziel-Differential noch erreicht.
+
 Course Rating und Slope sind für den GC Velderhof hinterlegt
 ([Quelle](https://velderhof.de/die-27-loch-anlage/), Stand August 2024). Für andere Plätze
 lassen sich die Werte selbst eingeben. Neue Plätze kommen in [`courses.js`](courses.js).

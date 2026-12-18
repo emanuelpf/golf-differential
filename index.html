@@ -19,6 +19,7 @@
       <h1>Score Differential</h1>
       <span class="title-result" id="title-result" aria-hidden="true"></span>
     </header>
+    <div class="segments phases" id="phases" role="group" aria-label="Vor oder nach der Runde"></div>
 
     <section aria-labelledby="course-title">
       <h2 id="course-title">Platz</h2>
@@ -56,11 +57,12 @@
       <h2 id="score-title">Score</h2>
       <div class="segments" id="modes" role="group" aria-label="Art der Eingabe"></div>
       <div class="fields">
-        <label><span id="score-label"></span><input id="score" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="score-hint"></label>
+        <label id="score-field"><span id="score-label"></span><input id="score" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="score-hint"></label>
         <label id="index-label">Handicap-Index<input id="index" class="field" type="text" inputmode="decimal" autocomplete="off" placeholder="z.B. 18,4"></label>
+        <label id="target-field">Ziel-Differential<input id="target" class="field" type="text" inputmode="decimal" autocomplete="off" aria-describedby="score-hint"></label>
       </div>
       <p class="hint" id="score-hint"></p>
-      <details>
+      <details id="pcc-details">
         <summary>PCC (Platzbedingungen): <span id="pcc-value"></span></summary>
         <p class="hint">Tageskorrektur, die erst nach dem Spieltag feststeht. Meist 0.</p>
         <div class="segments" id="pcc" role="group" aria-label="PCC"></div>

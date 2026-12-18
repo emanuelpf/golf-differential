@@ -56,6 +56,21 @@
   }
 
   /**
+   * Highest adjusted gross score (and lowest points) whose differential does not exceed target.
+   * plan: { holes, rating: { cr, slope, par }, handicapIndex, target }, PCC is assumed to be 0
+   */
+  function scoreForTarget(plan) {
+    const { holes, rating, handicapIndex, target } = plan;
+    const handicapStrokes = courseHandicap(handicapIndex, rating, holes);
+    const differentialOf = (adjustedGross) =>
+      calculate({ holes, rating, handicapIndex, pcc: 0, adjustedGross }).differential;
+    let adjustedGross = adjustedGrossFromPoints(0, handicapStrokes, rating.par, holes);
+    while (differentialOf(adjustedGross) > target) adjustedGross--;
+    const points = adjustedGrossFromPoints(0, handicapStrokes, rating.par, holes) - adjustedGross;
+    return { handicapStrokes, adjustedGross, points };
+  }
+
+  /**
    * Parses user input with decimal comma or point. A leading "+" marks a plus handicap
    * and yields a negative number. Returns null for empty input, NaN for invalid input.
    */
@@ -93,6 +108,7 @@
     adjustedGrossFromPoints,
     expectedNineHoleDifferential,
     calculate,
+    scoreForTarget,
     parseNumber,
     resolveSelection,
   };
