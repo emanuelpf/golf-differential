@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#005c32" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111814" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Score Differential einer Golfrunde berechnen.">
+  <title>Score Differential</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Score Differential</h1>
+
+    <section aria-labelledby="course-title">
+      <h2 id="course-title">Platz</h2>
+      <select id="club" class="field" aria-labelledby="course-title"></select>
+      <div class="segments" id="holes" role="group" aria-label="Anzahl Löcher"></div>
+      <div id="nines">
+        <p class="group-label" id="first-nine-label">Erste 9</p>
+        <div class="choices" id="first-nine" role="group" aria-labelledby="first-nine-label"></div>
+        <p class="group-label" id="second-nine-label">Zweite 9</p>
+        <div class="choices" id="second-nine" role="group" aria-labelledby="second-nine-label"></div>
+      </div>
+      <div class="choices" id="courses" role="group" aria-label="Kurs"></div>
+    </section>
+
+    <section id="tee-section" aria-labelledby="tee-title">
+      <h2 id="tee-title">Abschlag</h2>
+      <details>
+        <summary class="picker" id="tee-summary"></summary>
+        <div class="segments" id="genders" role="group" aria-label="Herren oder Damen"></div>
+        <div class="choices tees" id="tees" role="group" aria-labelledby="tee-title"></div>
+      </details>
+    </section>
+
+    <section id="custom-section" aria-labelledby="custom-title">
+      <h2 id="custom-title">Werte des Platzes</h2>
+      <p class="hint" id="custom-hint"></p>
+      <div class="fields">
+        <label>Course Rating<input id="custom-cr" class="field" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label>Slope<input id="custom-slope" class="field" type="text" inputmode="numeric" autocomplete="off"></label>
+        <label id="custom-par-label">Par<input id="custom-par" class="field" type="text" inputmode="numeric" autocomplete="off"></label>
+      </div>
+    </section>
+
+    <section aria-labelledby="score-title">
+      <h2 id="score-title">Score</h2>
+      <div class="segments" id="modes" role="group" aria-label="Art der Eingabe"></div>
+      <div class="fields">
+        <label><span id="score-label"></span><input id="score" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="score-hint"></label>
+        <label id="index-label">Handicap-Index<input id="index" class="field" type="text" inputmode="decimal" autocomplete="off" placeholder="z.B. 18,4"></label>
+      </div>
+      <p class="hint" id="score-hint"></p>
+      <details>
+        <summary>PCC (Platzbedingungen): <span id="pcc-value"></span></summary>
+        <p class="hint">Tageskorrektur, die erst nach dem Spieltag feststeht. Meist 0.</p>
+        <div class="segments" id="pcc" role="group" aria-label="PCC"></div>
+      </details>
+    </section>
+
+    <section class="result" aria-labelledby="result-title">
+      <h2 id="result-title">Dein Score Differential</h2>
+      <div aria-live="polite">
+        <p class="differential" id="differential"></p>
+        <p class="comparison" id="comparison"></p>
+        <p class="hint" id="missing"></p>
+      </div>
+      <dl class="steps" id="steps"></dl>
+    </section>
+
+    <section>
+      <details id="ratings">
+        <summary>Alle CR- und Slope-Werte</summary>
+        <p class="hint">
+          Course Rating (CR): Schläge, die ein sehr guter Spieler (Handicap 0) im Schnitt braucht.
+          Slope: wie viel schwerer der Platz für schwächere Spieler ist, 113 ist neutral.
+        </p>
+        <p class="hint" id="source"></p>
+        <div id="rating-tables"></div>
+      </details>
+    </section>
+
+    <p class="hint">Ohne Gewähr. Maßgeblich ist die offizielle Berechnung des Verbands.</p>
+  </main>
+
+  <script src="courses.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
