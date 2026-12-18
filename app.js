@@ -267,6 +267,7 @@
     const complete = missing.length === 0 && invalid.length === 0;
     const result = complete ? Differential.calculate(round) : null;
     byId('differential').textContent = complete ? format(result.differential, 1) : '–';
+    byId('title-result').textContent = complete ? format(result.differential, 1) : '';
     byId('comparison').textContent = complete && round.handicapIndex !== undefined
       ? comparisonText(round.handicapIndex, result.differential) : '';
     byId('missing').textContent = invalid.length > 0 ? invalid.join(' ')
