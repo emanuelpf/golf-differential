@@ -8,8 +8,9 @@
 
   /*
    * color: key of TEE_NAMES in app.js (white, yellow, blue, red, green)
-   * nines: for 18-hole courses made of two loops, ids of the 9-hole courses (any order);
-   *   if all 18-hole courses have it, the app lets the user pick the two loops separately
+   * nines: ids of the two 9-hole loops of an 18-hole course (any order). Only for clubs that
+   *   rate every combination, including the same loop twice: the app then asks for the two loops
+   *   separately. Without it there is one button per course, and none for a single course.
    * cr / slope / par: values for the number of holes of that course (9-hole CR for 9 holes)
    */
   global.CLUBS = [
@@ -66,6 +67,47 @@
           id: 'rot', name: 'Rot', holes: 9,
           men: [tee('white', 37.1, 122, 36), tee('yellow', 36.1, 124, 36), tee('red', 33.9, 115, 35), tee('green', 28.9, 82, 32)],
           women: [tee('blue', 39.0, 127, 36), tee('red', 36.6, 127, 36), tee('green', 29.4, 94, 32)],
+        },
+      ],
+    },
+    {
+      id: 'dreihof',
+      name: 'GC Landgut Dreihof',
+      source: {
+        label: 'Vorgabentabellen des Clubs',
+        url: 'https://www.golf-absolute.de/landau-essingen/anlage/golfplatz/',
+        date: '2024',
+      },
+      courses: [
+        {
+          id: 'a-b', name: 'A/B', holes: 18,
+          men: [tee('yellow', 71.9, 133, 72), tee('red', 68.7, 123, 71)],
+          women: [tee('red', 73.8, 128, 72)],
+        },
+        {
+          id: 'a-c', name: 'A/C', holes: 18,
+          men: [tee('yellow', 71.6, 132, 72), tee('red', 67.5, 122, 69)],
+          women: [tee('red', 72.8, 126, 72)],
+        },
+        {
+          id: 'b-c', name: 'B/C', holes: 18,
+          men: [tee('yellow', 70.9, 131, 72), tee('red', 67.1, 116, 68)],
+          women: [tee('red', 72.2, 125, 72)],
+        },
+        {
+          id: 'a', name: 'A', holes: 9,
+          men: [tee('yellow', 36.3, 135, 36), tee('red', 34.5, 128, 36)],
+          women: [tee('red', 37.2, 130, 36)],
+        },
+        {
+          id: 'b', name: 'B', holes: 9,
+          men: [tee('yellow', 35.6, 131, 36), tee('red', 34.1, 116, 35)],
+          women: [tee('red', 36.6, 128, 36)],
+        },
+        {
+          id: 'c', name: 'C', holes: 9,
+          men: [tee('yellow', 35.3, 131, 36), tee('red', 33.0, 116, 33)],
+          women: [tee('red', 35.6, 123, 36)],
         },
       ],
     },

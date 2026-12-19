@@ -213,6 +213,7 @@
   function renderSelection(selection) {
     const club = selectedClub();
     const holeOptions = club ? [18, 9].filter((n) => club.courses.some((c) => c.holes === n)) : [18, 9];
+    byId('holes').hidden = holeOptions.length < 2;
     renderChoices(byId('holes'), 'segment', holeOptions.map((n) => ({ value: n, content: [n + ' Loch'] })),
       selection.holes, (n) => { state.holes = n; });
 
