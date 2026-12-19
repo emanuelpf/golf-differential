@@ -80,6 +80,11 @@
     return (value > 0 ? '+' : '') + format(value, decimals);
   }
 
+  /** German list: "a", "a und b", "a, b und c". */
+  function joinList(parts) {
+    return parts.length < 2 ? parts.join('') : parts.slice(0, -1).join(', ') + ' und ' + parts[parts.length - 1];
+  }
+
   /** Wraps negative numbers in parentheses for use after an operator. */
   function operand(value, decimals = 0) {
     return value < 0 ? '(' + format(value, decimals) + ')' : format(value, decimals);
@@ -357,7 +362,7 @@
     byId('title-result').textContent = result.short;
     byId('comparison').textContent = result.text;
     byId('missing').textContent = invalid.length > 0 ? invalid.join(' ')
-      : missing.length > 0 ? 'Es fehlt noch: ' + missing.join(', ') : '';
+      : missing.length > 0 ? 'Bitte noch ' + joinList(missing) + ' eintragen.' : '';
     byId('steps').replaceChildren(...result.steps.flatMap(([term, text]) => [el('dt', '', [term]), el('dd', '', [text])]));
   }
 
