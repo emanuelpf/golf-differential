@@ -248,10 +248,10 @@
     renderChoices(byId('phases'), 'segment',
       Object.keys(PHASE_NAMES).map((p) => ({ value: p, content: [PHASE_NAMES[p]] })),
       state.phase, (phase) => { state.phase = phase; });
-    byId('score-title').textContent = before ? 'Ziel' : 'Score';
+    byId('score-title').textContent = before ? 'Dein Handicap' : 'Score';
     byId('modes').hidden = before;
     byId('score-field').hidden = before;
-    byId('target-field').hidden = !before;
+    byId('target-details').hidden = !before;
     byId('pcc-details').hidden = before;
     renderChoices(byId('modes'), 'segment',
       Object.keys(MODE_NAMES).map((m) => ({ value: m, content: [MODE_NAMES[m]] })),
@@ -259,14 +259,11 @@
         if (mode !== state.mode) scoreInput.value = '';
         state.mode = mode;
       });
-    byId('score-label').textContent = usesPoints ? 'Nettopunkte' : 'Schläge gesamt';
-    byId('score-hint').textContent = before
-      ? 'Ohne Ziel-Differential gilt dein Handicap-Index als Ziel.'
-      : usesPoints
+    byId('score-label').textContent = usesPoints ? 'Nettopunkte' : 'Gewertetes Bruttoergebnis (GBE)';
+    byId('score-hint').textContent = before ? '' : usesPoints
       ? 'Nettopunkte mit vollem Course Handicap. Wurde im Turnier mit reduzierter Vorgabe gespielt ' +
         '(z.B. 95 %), passt die Umrechnung nicht.'
-      : 'Gewertetes Bruttoergebnis: Jedes Loch zählt höchstens Par + Vorgabeschläge + 2, ' +
-        'auch gestrichene Löcher.';
+      : 'Pro Loch max. Par + Vorgabe + 2, auch gestrichene.';
     byId('index-label').hidden = !needsIndex(selection.holes);
     byId('pcc-value').textContent = formatSigned(state.pcc);
     renderChoices(byId('pcc'), 'segment', PCC_VALUES.map((v) => ({ value: v, content: [formatSigned(v)] })),
@@ -343,6 +340,8 @@
     const result = !complete ? { value: '–', short: '', text: '', steps: [] }
       : before ? planResult(plan) : roundResult(round);
     byId('result-title').textContent = before ? 'Deine Vorgabeschläge' : 'Dein Score Differential';
+    byId('target-value').textContent = targetInput.value.trim() === ''
+      ? 'dein Handicap spielen' : 'Differential ' + targetInput.value.trim();
     byId('differential').textContent = result.value;
     byId('title-result').textContent = result.short;
     byId('comparison').textContent = result.text;
