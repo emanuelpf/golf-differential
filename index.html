@@ -23,13 +23,17 @@
 
     <section aria-labelledby="course-title">
       <h2 id="course-title">Platz</h2>
-      <select id="club" class="field" aria-labelledby="course-title"></select>
+      <div class="select"><select id="club" class="field" aria-labelledby="course-title"></select></div>
       <div class="segments" id="holes" role="group" aria-label="Anzahl Löcher"></div>
       <div id="nines">
-        <p class="group-label" id="first-nine-label">Erste 9</p>
-        <div class="choices" id="first-nine" role="group" aria-labelledby="first-nine-label"></div>
-        <p class="group-label" id="second-nine-label">Zweite 9</p>
-        <div class="choices" id="second-nine" role="group" aria-labelledby="second-nine-label"></div>
+        <div class="labeled-row">
+          <span id="first-nine-label">Erste 9</span>
+          <div class="choices" id="first-nine" role="group" aria-labelledby="first-nine-label"></div>
+        </div>
+        <div class="labeled-row">
+          <span id="second-nine-label">Zweite 9</span>
+          <div class="choices" id="second-nine" role="group" aria-labelledby="second-nine-label"></div>
+        </div>
       </div>
       <div class="choices" id="courses" role="group" aria-label="Kurs"></div>
     </section>
@@ -59,9 +63,14 @@
       <div class="fields">
         <label id="score-field"><span id="score-label"></span><input id="score" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="score-hint"></label>
         <label id="index-label">Handicap-Index<input id="index" class="field" type="text" inputmode="decimal" autocomplete="off" placeholder="z.B. 18,4"></label>
-        <label id="target-field">Ziel-Differential<input id="target" class="field" type="text" inputmode="decimal" autocomplete="off" aria-describedby="score-hint"></label>
       </div>
       <p class="hint" id="score-hint"></p>
+      <details id="target-details">
+        <summary>Ziel: <span id="target-value"></span></summary>
+        <div class="fields">
+          <label>Anderes Ziel-Differential (optional)<input id="target" class="field" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+      </details>
       <details id="pcc-details">
         <summary>PCC (Platzbedingungen): <span id="pcc-value"></span></summary>
         <p class="hint">Tageskorrektur, die erst nach dem Spieltag feststeht. Meist 0.</p>
