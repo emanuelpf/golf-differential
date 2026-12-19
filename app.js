@@ -26,6 +26,7 @@
   const customInputs = { cr: byId('custom-cr'), slope: byId('custom-slope'), par: byId('custom-par') };
 
   const state = loadState();
+  let editedInput = null; // field being typed in; its errors are held back until it is left
 
   // ---------- Storage (convenience only, errors are ignored) ----------
 
@@ -107,18 +108,23 @@
 
   // ---------- Input ----------
 
-  /** Reads a number field: { value } or { missing: label } or { invalid: message }. */
-  function readNumber(input, label, [min, max], decimals) {
+  function isValid(value, [min, max], decimals) {
+    return value !== null && value >= min && value <= max && Differential.roundHalfUp(value, decimals) === value;
+  }
+
+  /** Reads a number field: { value }, { missing: label }, { unfinished: label } or { invalid: message }. */
+  function readNumber(input, label, limits, decimals) {
     const value = Differential.parseNumber(input.value);
     let result;
     if (value === null) {
       result = { missing: label };
-    } else if (Number.isNaN(value) || value < min || value > max ||
-        Differential.roundHalfUp(value, decimals) !== value) {
-      const kind = decimals === 0 ? 'ganze Zahl von ' : 'Zahl von ';
-      result = { invalid: label + ': bitte eine ' + kind + format(min) + ' bis ' + format(max) + ' eingeben.' };
-    } else {
+    } else if (isValid(value, limits, decimals)) {
       result = { value };
+    } else if (input === editedInput) {
+      result = { unfinished: label };
+    } else {
+      const kind = decimals === 0 ? 'ganze Zahl von ' : 'Zahl von ';
+      result = { invalid: label + ': bitte eine ' + kind + limits.map((n) => format(n)).join(' bis ') + ' eingeben.' };
     }
     input.setAttribute('aria-invalid', String(Boolean(result.invalid)));
     return result;
@@ -131,6 +137,7 @@
     const readOptional = (...args) => {
       const result = readNumber(...args);
       if (result.invalid) invalid.push(result.invalid);
+      if (result.unfinished) missing.push(result.unfinished);
       return result;
     };
     const read = (...args) => {
@@ -161,7 +168,13 @@
       ? read(scoreInput, 'Nettopunkte', limits.points, 0)
       : read(scoreInput, 'Schläge', limits.gross, 0);
     const round = { holes, rating, pcc: state.pcc, [usesPoints ? 'points' : 'adjustedGross']: score };
-    if (needsIndex(holes)) round.handicapIndex = read(indexInput, 'Handicap-Index', INDEX_LIMITS, 1);
+    if (needsIndex(holes)) {
+      round.handicapIndex = read(indexInput, 'Handicap-Index', INDEX_LIMITS, 1);
+    } else {
+      // Not needed for the calculation, only for the comparison.
+      const storedIndex = Differential.parseNumber(state.index);
+      if (isValid(storedIndex, INDEX_LIMITS, 1)) round.handicapIndex = storedIndex;
+    }
     return { round, missing, invalid };
   }
 
@@ -260,10 +273,7 @@
         state.mode = mode;
       });
     byId('score-label').textContent = usesPoints ? 'Nettopunkte' : 'Gewertetes Bruttoergebnis (GBE)';
-    byId('score-hint').textContent = before ? '' : usesPoints
-      ? 'Nettopunkte mit vollem Course Handicap. Wurde im Turnier mit reduzierter Vorgabe gespielt ' +
-        '(z.B. 95 %), passt die Umrechnung nicht.'
-      : 'Pro Loch max. Par + Vorgabe + 2, auch gestrichene.';
+    byId('score-hint').textContent = before || usesPoints ? '' : 'Pro Loch max. Par + Vorgabe + 2, auch gestrichene.';
     byId('index-label').hidden = !needsIndex(selection.holes);
     byId('pcc-value').textContent = formatSigned(state.pcc);
     renderChoices(byId('pcc'), 'segment', PCC_VALUES.map((v) => ({ value: v, content: [formatSigned(v)] })),
@@ -272,9 +282,9 @@
 
   function comparisonText(handicapIndex, differential) {
     const difference = Differential.roundHalfUp(handicapIndex - differential, 1);
-    if (difference === 0) return 'Genau dein Handicap-Index';
-    return format(Math.abs(difference), 1) + (difference > 0 ? ' besser' : ' schlechter') +
-      ' als dein Handicap-Index';
+    const index = 'dein Handicap-Index (' + format(handicapIndex, 1) + ')';
+    if (difference === 0) return 'Genau ' + index;
+    return format(Math.abs(difference), 1) + (difference > 0 ? ' besser' : ' schlechter') + ' als ' + index;
   }
 
   function courseHandicapStep({ holes, rating, handicapIndex }, strokes) {
@@ -408,8 +418,13 @@
 
   function bindInput(input, onInput) {
     input.addEventListener('input', () => {
+      editedInput = input;
       onInput(input.value);
       saveState();
+      renderResult(currentSelection());
+    });
+    input.addEventListener('blur', () => {
+      editedInput = null;
       renderResult(currentSelection());
     });
     input.addEventListener('keydown', (e) => {
