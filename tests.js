@@ -32,48 +32,58 @@
 
   // Expected values, one table row per tee: [handicap index from, to, course handicap]
   const TABLE_ROWS = {
-    'gruen-gelb': {
-      men: { white: [46.8, 47.6, 53], yellow: [46.4, 47.2, 52], red: [50.1, 50.9, 52] },
-      women: { blue: [45.1, 45.8, 58], red: [47.8, 48.6, 54] },
+    velderhof: {
+      'gruen-gelb': {
+        men: { white: [46.8, 47.6, 53], yellow: [46.4, 47.2, 52], red: [50.1, 50.9, 52] },
+        women: { blue: [45.1, 45.8, 58], red: [47.8, 48.6, 54] },
+      },
+      'rot-gelb': {
+        men: { white: [47.3, 48.2, 54], yellow: [46.6, 47.4, 52], red: [50.6, 51.5, 51] },
+        women: { blue: [45.3, 46.1, 58], red: [47.3, 48.1, 54] },
+      },
+      'rot-gruen': {
+        men: { white: [48.3, 49.1, 54], yellow: [47.5, 48.3, 53], red: [51.7, 52.6, 52], green: [52.2, 53.4, 37] },
+        women: { blue: [45.6, 46.4, 58], red: [47.1, 47.9, 54], green: [52.6, 53.7, 41] },
+      },
+      'gruen-gruen': {
+        men: { white: [47.7, 48.5, 53], yellow: [46.4, 47.2, 52], red: [51.2, 52.1, 53], green: [51.7, 52.9, 41] },
+        women: { blue: [45.3, 46.1, 58], red: [47.2, 48.0, 54], green: [51.9, 53.1, 42] },
+      },
+      'gelb-gelb': {
+        men: { white: [47.1, 47.9, 54], yellow: [45.5, 46.3, 51], red: [48.1, 48.9, 50] },
+        women: { blue: [44.8, 45.6, 58], red: [48.5, 49.3, 54] },
+      },
+      'rot-rot': {
+        men: { white: [48.5, 49.3, 55], yellow: [47.7, 48.5, 53], red: [51.8, 52.7, 51], green: [51.4, 52.6, 32] },
+        women: { blue: [46.8, 47.6, 59], red: [47.0, 47.8, 54], green: [50.2, 51.3, 37] },
+      },
+      gruen: {
+        men: { white: [50.4, 52.2, 28], yellow: [51.3, 53.0, 29], red: [51.7, 53.5, 27], green: [49.8, 52.3, 20] },
+        women: { blue: [51.9, 53.6, 33], red: [52.2, 53.9, 30], green: [50.6, 53.1, 21] },
+      },
+      gelb: {
+        men: { white: [52.1, 53.8, 30], yellow: [51.3, 52.9, 29], red: [51.4, 53.1, 27] },
+        women: { blue: [51.3, 52.9, 33], red: [51.7, 53.5, 29] },
+      },
+      rot: {
+        men: { white: [50.8, 52.6, 29], yellow: [51.8, 53.5, 29], red: [50.4, 52.2, 25], green: [48.6, 51.2, 15] },
+        women: { blue: [50.8, 52.4, 32], red: [51.5, 53.2, 30], green: [50.8, 53.1, 19] },
+      },
     },
-    'rot-gelb': {
-      men: { white: [47.3, 48.2, 54], yellow: [46.6, 47.4, 52], red: [50.6, 51.5, 51] },
-      women: { blue: [45.3, 46.1, 58], red: [47.3, 48.1, 54] },
-    },
-    'rot-gruen': {
-      men: { white: [48.3, 49.1, 54], yellow: [47.5, 48.3, 53], red: [51.7, 52.6, 52], green: [52.2, 53.4, 37] },
-      women: { blue: [45.6, 46.4, 58], red: [47.1, 47.9, 54], green: [52.6, 53.7, 41] },
-    },
-    'gruen-gruen': {
-      men: { white: [47.7, 48.5, 53], yellow: [46.4, 47.2, 52], red: [51.2, 52.1, 53], green: [51.7, 52.9, 41] },
-      women: { blue: [45.3, 46.1, 58], red: [47.2, 48.0, 54], green: [51.9, 53.1, 42] },
-    },
-    'gelb-gelb': {
-      men: { white: [47.1, 47.9, 54], yellow: [45.5, 46.3, 51], red: [48.1, 48.9, 50] },
-      women: { blue: [44.8, 45.6, 58], red: [48.5, 49.3, 54] },
-    },
-    'rot-rot': {
-      men: { white: [48.5, 49.3, 55], yellow: [47.7, 48.5, 53], red: [51.8, 52.7, 51], green: [51.4, 52.6, 32] },
-      women: { blue: [46.8, 47.6, 59], red: [47.0, 47.8, 54], green: [50.2, 51.3, 37] },
-    },
-    gruen: {
-      men: { white: [50.4, 52.2, 28], yellow: [51.3, 53.0, 29], red: [51.7, 53.5, 27], green: [49.8, 52.3, 20] },
-      women: { blue: [51.9, 53.6, 33], red: [52.2, 53.9, 30], green: [50.6, 53.1, 21] },
-    },
-    gelb: {
-      men: { white: [52.1, 53.8, 30], yellow: [51.3, 52.9, 29], red: [51.4, 53.1, 27] },
-      women: { blue: [51.3, 52.9, 33], red: [51.7, 53.5, 29] },
-    },
-    rot: {
-      men: { white: [50.8, 52.6, 29], yellow: [51.8, 53.5, 29], red: [50.4, 52.2, 25], green: [48.6, 51.2, 15] },
-      women: { blue: [50.8, 52.4, 32], red: [51.5, 53.2, 30], green: [50.8, 53.1, 19] },
+    dreihof: {
+      'a-b': { men: { yellow: [52.4, 53.1, 62], red: [52.2, 53.1, 55] }, women: { red: [52.8, 53.5, 62] } },
+      'a-c': { men: { yellow: [53.0, 53.8, 62], red: [52.8, 53.7, 56] }, women: { red: [52.7, 53.5, 60] } },
+      'b-c': { men: { yellow: [52.3, 53.1, 60], red: [53.0, 53.9, 54] }, women: { red: [52.8, 53.6, 59] } },
+      a: { men: { yellow: [50.6, 52.2, 31], red: [51.3, 52.9, 28] }, women: { red: [51.0, 52.6, 31] } },
+      b: { men: { yellow: [51.6, 53.3, 30], red: [51.5, 53.3, 26] }, women: { red: [51.1, 52.7, 30] } },
+      c: { men: { yellow: [52.2, 53.8, 30], red: [51.7, 53.5, 27] }, women: { red: [51.3, 53.1, 28] } },
     },
   };
 
-  velderhof.courses.forEach((course) => {
-    test('Velderhof ' + course.name + ' (' + course.holes + '): every tee matches the club table', () => {
+  CLUBS.forEach((club) => club.courses.forEach((course) => {
+    test(club.name + ' ' + course.name + ' (' + course.holes + '): every tee matches the club table', () => {
       ['men', 'women'].forEach((gender) => {
-        const rows = TABLE_ROWS[course.id][gender];
+        const rows = TABLE_ROWS[club.id][course.id][gender];
         assertEqual(course[gender].map((t) => t.color), Object.keys(rows), gender);
         course[gender].forEach((tee) => {
           const [from, to, strokes] = rows[tee.color];
@@ -86,7 +96,7 @@
         });
       });
     });
-  });
+  }));
 
   test('low and plus handicaps match the club tables', () => {
     const at = (index, course, gender, color, holes) =>
@@ -182,7 +192,7 @@
   });
 
   test('score for a target: best score that still reaches it, on every tee', () => {
-    velderhof.courses.forEach((course) => [...course.men, ...course.women].forEach((tee) => {
+    CLUBS.flatMap((club) => club.courses).forEach((course) => [...course.men, ...course.women].forEach((tee) => {
       for (let index = -4; index <= 54; index += 0.7) {
         const handicapIndex = Differential.roundHalfUp(index, 1);
         const round = { holes: course.holes, rating: tee, handicapIndex, pcc: 0 };
@@ -237,6 +247,21 @@
     const s = Differential.resolveSelection(velderhof, { holes: 18, nines: ['rot', 'x'] });
     assertEqual([s.course.id, s.nines], ['gruen-gelb', ['gruen', 'gelb']], 'unknown loop');
     assertEqual(Differential.resolveSelection(velderhof, { holes: 9, nines: ['rot', 'rot'], courseId: 'gelb' }).course.id, 'gelb');
+  });
+
+  test('loops of another club fall back to the first course', () => {
+    const dreihof = CLUBS.find((c) => c.id === 'dreihof');
+    const s = Differential.resolveSelection(dreihof, { holes: 18, nines: ['gruen', 'rot'], gender: 'women', teeColor: 'blue' });
+    assertEqual([s.course.id, s.nines, s.tee.color], ['a-b', null, 'red']);
+  });
+
+  test('clubs with separate loops rate every combination', () => {
+    CLUBS.filter((club) => club.courses.some((c) => c.nines)).forEach((club) => {
+      const loops = club.courses.filter((c) => c.holes === 9).map((c) => c.id);
+      loops.forEach((a) => loops.forEach((b) => {
+        assertEqual(Differential.resolveSelection(club, { holes: 18, nines: [a, b] }).nines, [a, b], club.id);
+      }));
+    });
   });
 
   test('valid selection is kept, unavailable parts fall back', () => {
