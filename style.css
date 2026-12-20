@@ -235,10 +235,10 @@ details[open] > .picker::after { transform: translateY(-25%) rotate(225deg); }
   font-variant-numeric: tabular-nums;
 }
 .comparison { margin: 0.25rem 0 0; }
-.comparison:empty { display: none; }
+.differential:empty, .comparison:empty { display: none; }
 
-.steps { margin: 1rem 0 0; font-size: 0.9rem; }
-.steps:empty { display: none; }
+.result details { margin: 0.5rem 0 -0.6rem; }
+.steps { margin: 0; font-size: 0.9rem; }
 .steps dt { color: var(--muted); }
 .steps dd { margin: 0 0 0.5rem; font-variant-numeric: tabular-nums; }
 

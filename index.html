@@ -69,7 +69,7 @@
       <h2 id="score-title">Score</h2>
       <div class="segments" id="modes" role="group" aria-label="Art der Eingabe"></div>
       <div class="fields">
-        <div class="labeled-field" id="score-field">
+        <div id="score-field">
           <div class="label-row">
             <label for="score" id="score-label"></label>
             <button class="info" id="gross-info" type="button" aria-label="Was ist das GBE?" aria-expanded="false" aria-controls="gross-hint"><span aria-hidden="true">i</span></button>
@@ -99,7 +99,10 @@
         <p class="comparison" id="comparison"></p>
         <p class="hint" id="missing"></p>
       </div>
-      <dl class="steps" id="steps"></dl>
+      <details id="steps-details">
+        <summary>Rechenweg</summary>
+        <dl class="steps" id="steps"></dl>
+      </details>
     </section>
 
     <section>

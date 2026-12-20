@@ -280,8 +280,7 @@
         if (mode !== state.mode) scoreInput.value = '';
         state.mode = mode;
       });
-    byId('score-label').textContent = usesPoints ? 'Nettopunkte'
-      : needsIndex(selection.holes) ? 'GBE' : 'Gewertetes Bruttoergebnis (GBE)'; // short next to the index field
+    byId('score-label').textContent = usesPoints ? 'Nettopunkte' : 'GBE';
     scoreInput.placeholder = 'z.B. ' + SCORE_EXAMPLES[selection.holes][state.mode];
     byId('gross-info').hidden = usesPoints;
     byId('gross-info').setAttribute('aria-expanded', String(grossInfoOpen));
@@ -359,7 +358,7 @@
     const before = state.phase === 'before';
     const { round, plan, missing, invalid } = before ? readPlan(selection) : readRound(selection);
     const complete = missing.length === 0 && invalid.length === 0;
-    const result = !complete ? { value: '–', short: '', text: '', steps: [] }
+    const result = !complete ? { value: '', short: '', text: '', steps: [] }
       : before ? planResult(plan) : roundResult(round);
     byId('result-title').textContent = before ? 'Deine Vorgabeschläge' : 'Dein Score Differential';
     byId('target-value').textContent = targetInput.value.trim() === ''
@@ -369,6 +368,7 @@
     byId('comparison').textContent = result.text;
     byId('missing').textContent = invalid.length > 0 ? invalid.join(' ')
       : missing.length > 0 ? 'Bitte noch ' + joinList(missing) + ' eintragen.' : '';
+    byId('steps-details').hidden = !complete;
     byId('steps').replaceChildren(...result.steps.flatMap(([term, text]) => [el('dt', '', [term]), el('dd', '', [text])]));
   }
 
