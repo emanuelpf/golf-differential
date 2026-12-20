@@ -69,10 +69,16 @@
       <h2 id="score-title">Score</h2>
       <div class="segments" id="modes" role="group" aria-label="Art der Eingabe"></div>
       <div class="fields">
-        <label id="score-field"><span id="score-label"></span><input id="score" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="score-hint"></label>
+        <div id="score-field">
+          <div class="label-row">
+            <label for="score" id="score-label"></label>
+            <button class="info" id="gross-info" type="button" aria-label="Was ist das GBE?" aria-expanded="false" aria-controls="gross-hint"><span aria-hidden="true">i</span></button>
+          </div>
+          <input id="score" class="field" type="text" inputmode="numeric" autocomplete="off">
+        </div>
         <label id="index-label">Handicap-Index<input id="index" class="field" type="text" inputmode="decimal" autocomplete="off" placeholder="z.B. 18,4"></label>
       </div>
-      <p class="hint" id="score-hint"></p>
+      <p class="hint" id="gross-hint" hidden>Gewertetes Bruttoergebnis: pro Loch max. Par + Vorgabe + 2, auch gestrichene.</p>
       <details id="target-details">
         <summary>Ziel: <span id="target-value"></span></summary>
         <div class="fields">
@@ -93,7 +99,10 @@
         <p class="comparison" id="comparison"></p>
         <p class="hint" id="missing"></p>
       </div>
-      <dl class="steps" id="steps"></dl>
+      <details id="steps-details">
+        <summary>Rechenweg</summary>
+        <dl class="steps" id="steps"></dl>
+      </details>
     </section>
 
     <section>

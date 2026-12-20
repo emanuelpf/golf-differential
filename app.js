@@ -8,6 +8,7 @@
   const GENDER_NAMES = { men: 'Herren', women: 'Damen' };
   const PHASE_NAMES = { after: 'Nach der Runde', before: 'Vor der Runde' };
   const MODE_NAMES = { gross: 'Schläge (GBE)', points: 'Stableford' };
+  const SCORE_EXAMPLES = { 18: { gross: 95, points: 34 }, 9: { gross: 47, points: 17 } };
   const PCC_VALUES = [-1, 0, 1, 2, 3];
 
   // Plausible input ranges per number of holes; they mainly catch 9/18-hole mix-ups.
@@ -26,6 +27,7 @@
   const customInputs = { cr: byId('custom-cr'), slope: byId('custom-slope'), par: byId('custom-par') };
 
   const state = loadState();
+  let grossInfoOpen = false;
   let editedInput = null; // field being typed in; its errors are held back until it is left
 
   // ---------- Storage (convenience only, errors are ignored) ----------
@@ -278,8 +280,11 @@
         if (mode !== state.mode) scoreInput.value = '';
         state.mode = mode;
       });
-    byId('score-label').textContent = usesPoints ? 'Nettopunkte' : 'Gewertetes Bruttoergebnis (GBE)';
-    byId('score-hint').textContent = before || usesPoints ? '' : 'Pro Loch max. Par + Vorgabe + 2, auch gestrichene.';
+    byId('score-label').textContent = usesPoints ? 'Nettopunkte' : 'GBE';
+    scoreInput.placeholder = 'z.B. ' + SCORE_EXAMPLES[selection.holes][state.mode];
+    byId('gross-info').hidden = usesPoints;
+    byId('gross-info').setAttribute('aria-expanded', String(grossInfoOpen));
+    byId('gross-hint').hidden = before || usesPoints || !grossInfoOpen;
     byId('index-label').hidden = !needsIndex(selection.holes);
     byId('pcc-value').textContent = formatSigned(state.pcc);
     renderChoices(byId('pcc'), 'segment', PCC_VALUES.map((v) => ({ value: v, content: [formatSigned(v)] })),
@@ -353,7 +358,7 @@
     const before = state.phase === 'before';
     const { round, plan, missing, invalid } = before ? readPlan(selection) : readRound(selection);
     const complete = missing.length === 0 && invalid.length === 0;
-    const result = !complete ? { value: '–', short: '', text: '', steps: [] }
+    const result = !complete ? { value: '', short: '', text: '', steps: [] }
       : before ? planResult(plan) : roundResult(round);
     byId('result-title').textContent = before ? 'Deine Vorgabeschläge' : 'Dein Score Differential';
     byId('target-value').textContent = targetInput.value.trim() === ''
@@ -363,6 +368,7 @@
     byId('comparison').textContent = result.text;
     byId('missing').textContent = invalid.length > 0 ? invalid.join(' ')
       : missing.length > 0 ? 'Bitte noch ' + joinList(missing) + ' eintragen.' : '';
+    byId('steps-details').hidden = !complete;
     byId('steps').replaceChildren(...result.steps.flatMap(([term, text]) => [el('dt', '', [term]), el('dd', '', [text])]));
   }
 
@@ -419,6 +425,11 @@
   clubSelect.value = state.clubId;
   clubSelect.addEventListener('change', () => {
     state.clubId = clubSelect.value;
+    update();
+  });
+
+  byId('gross-info').addEventListener('click', () => {
+    grossInfoOpen = !grossInfoOpen;
     update();
   });
 
